@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="space_dark">#FF0B132B</color>
+    <color name="space_card">#FF1C2541</color>
+    <color name="space_accent">#FF3A86FF</color>
+    <color name="space_cyan">#FF5BC0BE</color>
+    <color name="space_gold">#FFFFB703</color>
+    <color name="space_danger">#FFE63946</color>
+    <color name="space_green">#FF2EC4B6</color>
+    <color name="text_muted">#FFB0BEC5</color>
+</resources>
