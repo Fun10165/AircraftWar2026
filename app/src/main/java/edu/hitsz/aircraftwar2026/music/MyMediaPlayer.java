@@ -39,6 +39,7 @@ public class MyMediaPlayer {
                 bgmPlayer = MediaPlayer.create(appContext, R.raw.bgm);
                 if (bgmPlayer != null) {
                     bgmPlayer.setLooping(true);
+                    bgmPlayer.setVolume(0.85f, 0.85f);
                 }
             }
             if (bgmPlayer != null && !bgmPlayer.isPlaying() && !bossActive) {
@@ -62,6 +63,7 @@ public class MyMediaPlayer {
                 bossPlayer = MediaPlayer.create(appContext, R.raw.bgm_boss);
                 if (bossPlayer != null) {
                     bossPlayer.setLooping(true);
+                    bossPlayer.setVolume(0.9f, 0.9f);
                 }
             }
             if (bossPlayer != null && !bossPlayer.isPlaying()) {
