@@ -55,6 +55,11 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     public static final int MSG_GAME_OVER = 1001;
     public static final String KEY_SCORE = "score";
     public static final String KEY_SURVIVAL_SECONDS = "survivalSeconds";
+    public static final String KEY_MOB_KILLED = "mobKilled";
+    public static final String KEY_ELITE_KILLED = "eliteKilled";
+    public static final String KEY_SHARP_KILLED = "sharpKilled";
+    public static final String KEY_ACE_KILLED = "aceKilled";
+    public static final String KEY_BOSS_KILLED = "bossKilled";
 
     public interface OnlineStateListener {
         void onLocalStateChanged(int score, int hp, int x, int y, boolean alive);
@@ -99,6 +104,13 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
 
     private int score = 0;
     private long startTimeMs = 0L;
+    private long pauseStartMs = 0L;
+    private long pausedAccumulatedMs = 0L;
+    private volatile int mobKilled = 0;
+    private volatile int eliteKilled = 0;
+    private volatile int sharpKilled = 0;
+    private volatile int aceKilled = 0;
+    private volatile int bossKilled = 0;
     private boolean gameOverFlag = false;
     private boolean gameOverHandled = false;
 
@@ -199,11 +211,44 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     }
 
     public void pauseGame() {
-        paused = true;
+        if (!paused) {
+            paused = true;
+            pauseStartMs = System.currentTimeMillis();
+        }
     }
 
     public void resumeGame() {
-        paused = false;
+        if (paused) {
+            if (pauseStartMs > 0L) {
+                pausedAccumulatedMs += Math.max(0L, System.currentTimeMillis() - pauseStartMs);
+                pauseStartMs = 0L;
+            }
+            paused = false;
+        }
+    }
+
+    public boolean isPaused() {
+        return paused;
+    }
+
+    public int getHeroHp() {
+        return Math.max(0, heroAircraft.getHp());
+    }
+
+    public int getMobKilled() { return mobKilled; }
+    public int getEliteKilled() { return eliteKilled; }
+    public int getSharpKilled() { return sharpKilled; }
+    public int getAceKilled() { return aceKilled; }
+    public int getBossKilled() { return bossKilled; }
+    public int getTotalKilled() { return mobKilled + eliteKilled + sharpKilled + aceKilled + bossKilled; }
+
+    public String getKillSummaryText() {
+        return "普通敌机：" + mobKilled + " 架\n"
+                + "精英敌机：" + eliteKilled + " 架\n"
+                + "尖兵敌机：" + sharpKilled + " 架\n"
+                + "王牌敌机：" + aceKilled + " 架\n"
+                + "Boss 敌机：" + bossKilled + " 架\n"
+                + "累计击落：" + getTotalKilled() + " 架";
     }
 
     public void stopGame() {
@@ -452,9 +497,25 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
                     }
                 }
                 registerSupplyEffectObservers(supply);
+                List<AbstractAircraft> aliveBeforeBomb = null;
+                if (supply instanceof BombSupply) {
+                    aliveBeforeBomb = new LinkedList<>();
+                    for (AbstractAircraft e : enemyAircrafts) {
+                        if (!e.notValid()) {
+                            aliveBeforeBomb.add(e);
+                        }
+                    }
+                }
                 supply.activate();
                 if (supply instanceof BombSupply) {
                     addBombScore((BombSupply) supply);
+                    if (aliveBeforeBomb != null) {
+                        for (AbstractAircraft e : aliveBeforeBomb) {
+                            if (e.notValid() || e.getHp() <= 0) {
+                                recordEnemyKill(e);
+                            }
+                        }
+                    }
                 }
                 supply.vanish();
             }
@@ -518,12 +579,18 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
                 if (onlineMode && onlineStateListener != null) {
                     onlineStateListener.onLocalPlayerDead(score);
                 }
-                int survivalSeconds = (int) Math.max(0L, (System.currentTimeMillis() - startTimeMs) / 1000L);
+                long activeMs = Math.max(0L, System.currentTimeMillis() - startTimeMs - pausedAccumulatedMs);
+                int survivalSeconds = (int) (activeMs / 1000L);
                 if (mainHandler != null) {
                     Message msg = Message.obtain(mainHandler, MSG_GAME_OVER);
                     Bundle data = new Bundle();
                     data.putInt(KEY_SCORE, score);
                     data.putInt(KEY_SURVIVAL_SECONDS, survivalSeconds);
+                    data.putInt(KEY_MOB_KILLED, mobKilled);
+                    data.putInt(KEY_ELITE_KILLED, eliteKilled);
+                    data.putInt(KEY_SHARP_KILLED, sharpKilled);
+                    data.putInt(KEY_ACE_KILLED, aceKilled);
+                    data.putInt(KEY_BOSS_KILLED, bossKilled);
                     msg.setData(data);
                     mainHandler.sendMessage(msg);
                 }
@@ -615,29 +682,30 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     }
 
     private void drawHud(Canvas canvas) {
-        // Left HUD card: Score + Life (offset below Android 15/16 status bar)
-        canvas.drawRoundRect(new RectF(10, 44, 235, 124), 12, 12, hudBgPaint);
+        // Left HUD card: Score + Life + 5-type enemy kill stats (offset below Android 15/16 status bar)
+        canvas.drawRoundRect(new RectF(10, 44, 290, 168), 12, 12, hudBgPaint);
         hudTextPaint.setColor(Color.rgb(255, 209, 102));
-        hudTextPaint.setTextSize(22f);
-        canvas.drawText("SCORE: " + score, 22, 74, hudTextPaint);
+        hudTextPaint.setTextSize(21f);
+        canvas.drawText("SCORE: " + score, 22, 72, hudTextPaint);
         hudTextPaint.setColor(Color.rgb(91, 224, 190));
-        canvas.drawText("LIFE: " + Math.max(0, heroAircraft.getHp()), 22, 106, hudTextPaint);
+        canvas.drawText("LIFE: " + Math.max(0, heroAircraft.getHp()), 22, 100, hudTextPaint);
+
+        hudTextPaint.setTextSize(14f);
+        hudTextPaint.setColor(Color.rgb(225, 232, 240));
+        canvas.drawText("普通:" + mobKilled + "  精英:" + eliteKilled + "  尖兵:" + sharpKilled, 22, 128, hudTextPaint);
+        hudTextPaint.setColor(Color.rgb(255, 196, 107));
+        canvas.drawText("王牌:" + aceKilled + "  Boss:" + bossKilled + "  共:" + getTotalKilled(), 22, 152, hudTextPaint);
 
         // Right HUD card: Rival info in online mode OR mode badge in single player
         if (onlineMode) {
-            canvas.drawRoundRect(new RectF(260, 44, 502, 136), 12, 12, hudBgPaint);
+            canvas.drawRoundRect(new RectF(300, 100, 502, 192), 12, 12, hudBgPaint);
             hudTextPaint.setColor(Color.rgb(122, 199, 255));
-            hudTextPaint.setTextSize(18f);
-            canvas.drawText("对手: " + rivalName, 272, 70, hudTextPaint);
+            hudTextPaint.setTextSize(17f);
+            canvas.drawText("对手: " + rivalName, 310, 126, hudTextPaint);
             hudTextPaint.setColor(Color.WHITE);
-            canvas.drawText("对方得分: " + rivalScore, 272, 96, hudTextPaint);
+            canvas.drawText("对方得分: " + rivalScore, 310, 152, hudTextPaint);
             hudTextPaint.setColor(rivalAlive ? Color.rgb(46, 196, 182) : Color.rgb(230, 57, 70));
-            canvas.drawText(rivalAlive ? ("状态: 作战中 HP " + rivalHp) : "状态: 已阵亡", 272, 122, hudTextPaint);
-        } else if (dailyChallenge != null && !dailyChallenge.date.isEmpty()) {
-            canvas.drawRoundRect(new RectF(270, 44, 502, 102), 12, 12, hudBgPaint);
-            hudTextPaint.setColor(Color.rgb(255, 183, 3));
-            hudTextPaint.setTextSize(18f);
-            canvas.drawText("每日挑战 " + dailyChallenge.date, 282, 78, hudTextPaint);
+            canvas.drawText(rivalAlive ? ("作战中 HP " + rivalHp) : "已阵亡", 310, 178, hudTextPaint);
         }
     }
 
@@ -763,8 +831,23 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         return new SupplyType[0];
     }
 
+    private void recordEnemyKill(AbstractAircraft enemyAircraft) {
+        if (enemyAircraft instanceof BossEnemy) {
+            bossKilled++;
+        } else if (enemyAircraft instanceof AceEnemy) {
+            aceKilled++;
+        } else if (enemyAircraft instanceof SharpEnemy) {
+            sharpKilled++;
+        } else if (enemyAircraft instanceof EliteEnemy) {
+            eliteKilled++;
+        } else if (enemyAircraft instanceof MobEnemy) {
+            mobKilled++;
+        }
+    }
+
     private void handleEnemyDestroyed(AbstractAircraft enemyAircraft) {
         score += GameConfig.SCORE_PER_MOB_DESTROY;
+        recordEnemyKill(enemyAircraft);
         if (enemyAircraft instanceof BossEnemy && audioCallback != null) {
             audioCallback.onStopBossBgmAndResume();
         }

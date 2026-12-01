@@ -6,8 +6,11 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
+import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -26,8 +29,8 @@ import edu.hitsz.aircraftwar2026.music.AudioController;
 import java.time.LocalDateTime;
 
 /**
- * Hosts BaseGame SurfaceView, manages AudioController lifecycle, receives game-over messages via Main Looper Handler,
- * persists scores via SqliteScoreDao, and navigates to RankActivity.
+ * Hosts BaseGame SurfaceView, pause menu with live enemy kill stats, AudioController lifecycle,
+ * Main Looper Handler game-over handling, and SQLite leaderboard persistence.
  */
 public class GameActivity extends AppCompatActivity {
 
@@ -36,6 +39,14 @@ public class GameActivity extends AppCompatActivity {
 
     private Difficulty difficulty;
     private boolean musicEnabled;
+    private boolean userPaused = false;
+    private boolean isGameOver = false;
+
+    private FrameLayout gameContainer;
+    private Button btnPause;
+    private View pauseOverlay;
+    private TextView tvPauseStats;
+
     private BaseGame gameView;
     private AudioController audioController;
     private ScoreDao scoreDao;
@@ -44,9 +55,15 @@ public class GameActivity extends AppCompatActivity {
         @Override
         public void handleMessage(@NonNull Message msg) {
             if (msg.what == BaseGame.MSG_GAME_OVER) {
-                int score = msg.getData().getInt(BaseGame.KEY_SCORE, 0);
-                int survivalSeconds = msg.getData().getInt(BaseGame.KEY_SURVIVAL_SECONDS, 0);
-                onGameOver(score, survivalSeconds);
+                Bundle b = msg.getData();
+                int score = b.getInt(BaseGame.KEY_SCORE, 0);
+                int survivalSeconds = b.getInt(BaseGame.KEY_SURVIVAL_SECONDS, 0);
+                int mob = b.getInt(BaseGame.KEY_MOB_KILLED, 0);
+                int elite = b.getInt(BaseGame.KEY_ELITE_KILLED, 0);
+                int sharp = b.getInt(BaseGame.KEY_SHARP_KILLED, 0);
+                int ace = b.getInt(BaseGame.KEY_ACE_KILLED, 0);
+                int boss = b.getInt(BaseGame.KEY_BOSS_KILLED, 0);
+                onGameOver(score, survivalSeconds, mob, elite, sharp, ace, boss);
             }
         }
     };
@@ -61,11 +78,32 @@ public class GameActivity extends AppCompatActivity {
         audioController = new AudioController(this, musicEnabled);
         scoreDao = new SqliteScoreDao(this);
 
+        gameContainer = findViewById(R.id.game_container);
+        btnPause = findViewById(R.id.btn_pause);
+        pauseOverlay = findViewById(R.id.pause_overlay);
+        tvPauseStats = findViewById(R.id.tv_pause_stats);
+
+        btnPause.setOnClickListener(v -> pauseByUser());
+        findViewById(R.id.btn_resume_game).setOnClickListener(v -> resumeByUser());
+        findViewById(R.id.btn_restart_game).setOnClickListener(v -> restartGame());
+        findViewById(R.id.btn_exit_game).setOnClickListener(v -> finish());
+
+        mountNewGame();
+    }
+
+    private void mountNewGame() {
+        if (gameView != null) {
+            gameView.stopGame();
+        }
+        isGameOver = false;
+        userPaused = false;
+        pauseOverlay.setVisibility(View.GONE);
+        btnPause.setVisibility(View.VISIBLE);
+
         gameView = createGameByDifficulty(difficulty);
         gameView.setAudioCallback(audioController);
-
-        FrameLayout container = findViewById(R.id.game_container);
-        container.addView(gameView);
+        gameContainer.removeAllViews();
+        gameContainer.addView(gameView);
     }
 
     private BaseGame createGameByDifficulty(Difficulty diff) {
@@ -80,10 +118,47 @@ public class GameActivity extends AppCompatActivity {
         }
     }
 
-    private void onGameOver(int score, int survivalSeconds) {
+    private void pauseByUser() {
+        if (isGameOver || gameView == null) {
+            return;
+        }
+        userPaused = true;
+        gameView.pauseGame();
+        audioController.pause();
+
+        tvPauseStats.setText(
+                "难度：" + difficulty.getDisplayName()
+                + "\n当前得分：" + gameView.getScore()
+                + "   剩余生命：" + gameView.getHeroHp()
+                + "\n\n【击落机型统计】\n" + gameView.getKillSummaryText());
+        pauseOverlay.setVisibility(View.VISIBLE);
+    }
+
+    private void resumeByUser() {
+        if (isGameOver || gameView == null) {
+            return;
+        }
+        userPaused = false;
+        pauseOverlay.setVisibility(View.GONE);
+        gameView.resumeGame();
+        audioController.resume();
+    }
+
+    private void restartGame() {
+        audioController.onStopAllLoopMusic();
+        mountNewGame();
+    }
+
+    private void onGameOver(int score, int survivalSeconds, int mob, int elite, int sharp, int ace, int boss) {
         if (isFinishing()) {
             return;
         }
+        isGameOver = true;
+        userPaused = false;
+        pauseOverlay.setVisibility(View.GONE);
+        btnPause.setVisibility(View.GONE);
+
+        int total = mob + elite + sharp + ace + boss;
         EditText etName = new EditText(this);
         etName.setHint("请输入玩家姓名");
         etName.setText("孙昊");
@@ -92,7 +167,11 @@ public class GameActivity extends AppCompatActivity {
                 .setTitle("游戏结束")
                 .setMessage("难度：" + difficulty.getDisplayName()
                         + "\n本局得分：" + score
-                        + "\n存活时长：" + survivalSeconds + " 秒\n输入姓名保存到本地 SQLite 排行榜：")
+                        + "\n存活时长：" + survivalSeconds + " 秒"
+                        + "\n\n【击落机型统计（共 " + total + " 架）】"
+                        + "\n普通:" + mob + "  精英:" + elite + "  尖兵:" + sharp
+                        + "\n王牌:" + ace + "  Boss:" + boss
+                        + "\n\n输入姓名保存到本地 SQLite 排行榜：")
                 .setView(etName)
                 .setCancelable(false)
                 .setPositiveButton("保存并查看排行榜", (d, w) -> {
@@ -124,11 +203,13 @@ public class GameActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (gameView != null) {
-            gameView.resumeGame();
-        }
-        if (audioController != null) {
-            audioController.resume();
+        if (!userPaused && !isGameOver) {
+            if (gameView != null) {
+                gameView.resumeGame();
+            }
+            if (audioController != null) {
+                audioController.resume();
+            }
         }
     }
 
