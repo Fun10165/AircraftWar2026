@@ -3,6 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/space_dark"
+    android:fitsSystemWindows="true"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -34,40 +35,13 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/btn_source_local"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_marginEnd="6dp"
-            android:layout_weight="1"
-            android:backgroundTint="@color/space_accent"
-            android:text="本地 SQLite 榜"
-            android:textColor="@color/white" />
-
-        <Button
-            android:id="@+id/btn_source_cloud"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="6dp"
-            android:layout_weight="1"
-            android:backgroundTint="@color/space_card"
-            android:text="云端全服榜"
-            android:textColor="@color/white" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="12dp"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/btn_tab_easy"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="40dp"
             android:layout_marginEnd="4dp"
             android:layout_weight="1"
             android:backgroundTint="@color/space_card"
@@ -77,7 +51,7 @@
         <Button
             android:id="@+id/btn_tab_normal"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="40dp"
             android:layout_marginHorizontal="4dp"
             android:layout_weight="1"
             android:backgroundTint="@color/space_card"
@@ -87,7 +61,7 @@
         <Button
             android:id="@+id/btn_tab_hard"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="40dp"
             android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:backgroundTint="@color/space_card"
@@ -100,7 +74,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="当前数据源：本地 SQLite (rank.db)"
+        android:text="本地 SQLite (rank.db)"
         android:textColor="@color/text_muted"
         android:textSize="13sp" />
 

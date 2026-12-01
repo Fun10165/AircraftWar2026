@@ -1,10 +1,12 @@
 package edu.hitsz.aircraftwar2026.activity;
 
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
@@ -16,10 +18,16 @@ import edu.hitsz.aircraftwar2026.application.Difficulty;
 import edu.hitsz.aircraftwar2026.application.EasyGame;
 import edu.hitsz.aircraftwar2026.application.HardGame;
 import edu.hitsz.aircraftwar2026.application.NormalGame;
+import edu.hitsz.aircraftwar2026.dao.ScoreDao;
+import edu.hitsz.aircraftwar2026.dao.ScoreRecord;
+import edu.hitsz.aircraftwar2026.dao.SqliteScoreDao;
 import edu.hitsz.aircraftwar2026.music.AudioController;
 
+import java.time.LocalDateTime;
+
 /**
- * Hosts BaseGame SurfaceView, manages AudioController lifecycle, and receives game-over messages via Main Looper Handler.
+ * Hosts BaseGame SurfaceView, manages AudioController lifecycle, receives game-over messages via Main Looper Handler,
+ * persists scores via SqliteScoreDao, and navigates to RankActivity.
  */
 public class GameActivity extends AppCompatActivity {
 
@@ -30,6 +38,7 @@ public class GameActivity extends AppCompatActivity {
     private boolean musicEnabled;
     private BaseGame gameView;
     private AudioController audioController;
+    private ScoreDao scoreDao;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper()) {
         @Override
@@ -37,7 +46,7 @@ public class GameActivity extends AppCompatActivity {
             if (msg.what == BaseGame.MSG_GAME_OVER) {
                 int score = msg.getData().getInt(BaseGame.KEY_SCORE, 0);
                 int survivalSeconds = msg.getData().getInt(BaseGame.KEY_SURVIVAL_SECONDS, 0);
-                onSinglePlayerGameOver(score, survivalSeconds);
+                onGameOver(score, survivalSeconds);
             }
         }
     };
@@ -50,6 +59,7 @@ public class GameActivity extends AppCompatActivity {
         difficulty = Difficulty.fromCode(getIntent().getStringExtra(EXTRA_DIFFICULTY));
         musicEnabled = getIntent().getBooleanExtra(EXTRA_MUSIC_ENABLED, true);
         audioController = new AudioController(this, musicEnabled);
+        scoreDao = new SqliteScoreDao(this);
 
         gameView = createGameByDifficulty(difficulty);
         gameView.setAudioCallback(audioController);
@@ -70,17 +80,33 @@ public class GameActivity extends AppCompatActivity {
         }
     }
 
-    private void onSinglePlayerGameOver(int score, int survivalSeconds) {
+    private void onGameOver(int score, int survivalSeconds) {
         if (isFinishing()) {
             return;
         }
+        EditText etName = new EditText(this);
+        etName.setHint("请输入玩家姓名");
+        etName.setText("孙昊");
+
         new AlertDialog.Builder(this)
                 .setTitle("游戏结束")
                 .setMessage("难度：" + difficulty.getDisplayName()
                         + "\n本局得分：" + score
-                        + "\n存活时长：" + survivalSeconds + " 秒")
+                        + "\n存活时长：" + survivalSeconds + " 秒\n输入姓名保存到本地 SQLite 排行榜：")
+                .setView(etName)
                 .setCancelable(false)
-                .setPositiveButton("返回主界面", (d, w) -> finish())
+                .setPositiveButton("保存并查看排行榜", (d, w) -> {
+                    String name = etName.getText().toString().trim();
+                    if (name.isEmpty()) {
+                        name = "Player";
+                    }
+                    scoreDao.addScore(difficulty, new ScoreRecord(name, score, LocalDateTime.now()));
+                    Intent rankIntent = new Intent(this, RankActivity.class);
+                    rankIntent.putExtra(RankActivity.EXTRA_DIFFICULTY, difficulty.getCode());
+                    startActivity(rankIntent);
+                    finish();
+                })
+                .setNegativeButton("直接返回", (d, w) -> finish())
                 .show();
     }
 

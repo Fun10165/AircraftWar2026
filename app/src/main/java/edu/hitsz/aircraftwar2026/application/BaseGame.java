@@ -595,29 +595,29 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     }
 
     private void drawHud(Canvas canvas) {
-        // Left HUD card: Score + Life + Mode
-        canvas.drawRoundRect(new RectF(10, 12, 235, 92), 12, 12, hudBgPaint);
+        // Left HUD card: Score + Life (offset below Android 15/16 status bar)
+        canvas.drawRoundRect(new RectF(10, 44, 235, 124), 12, 12, hudBgPaint);
         hudTextPaint.setColor(Color.rgb(255, 209, 102));
         hudTextPaint.setTextSize(22f);
-        canvas.drawText("SCORE: " + score, 22, 42, hudTextPaint);
+        canvas.drawText("SCORE: " + score, 22, 74, hudTextPaint);
         hudTextPaint.setColor(Color.rgb(91, 224, 190));
-        canvas.drawText("LIFE: " + Math.max(0, heroAircraft.getHp()), 22, 74, hudTextPaint);
+        canvas.drawText("LIFE: " + Math.max(0, heroAircraft.getHp()), 22, 106, hudTextPaint);
 
         // Right HUD card: Rival info in online mode OR mode badge in single player
         if (onlineMode) {
-            canvas.drawRoundRect(new RectF(260, 12, 502, 104), 12, 12, hudBgPaint);
+            canvas.drawRoundRect(new RectF(260, 44, 502, 136), 12, 12, hudBgPaint);
             hudTextPaint.setColor(Color.rgb(122, 199, 255));
             hudTextPaint.setTextSize(18f);
-            canvas.drawText("对手: " + rivalName, 272, 38, hudTextPaint);
+            canvas.drawText("对手: " + rivalName, 272, 70, hudTextPaint);
             hudTextPaint.setColor(Color.WHITE);
-            canvas.drawText("对方得分: " + rivalScore, 272, 64, hudTextPaint);
+            canvas.drawText("对方得分: " + rivalScore, 272, 96, hudTextPaint);
             hudTextPaint.setColor(rivalAlive ? Color.rgb(46, 196, 182) : Color.rgb(230, 57, 70));
-            canvas.drawText(rivalAlive ? ("状态: 作战中 HP " + rivalHp) : "状态: 已阵亡", 272, 90, hudTextPaint);
+            canvas.drawText(rivalAlive ? ("状态: 作战中 HP " + rivalHp) : "状态: 已阵亡", 272, 122, hudTextPaint);
         } else if (dailyChallenge != null && !dailyChallenge.date.isEmpty()) {
-            canvas.drawRoundRect(new RectF(270, 12, 502, 70), 12, 12, hudBgPaint);
+            canvas.drawRoundRect(new RectF(270, 44, 502, 102), 12, 12, hudBgPaint);
             hudTextPaint.setColor(Color.rgb(255, 183, 3));
             hudTextPaint.setTextSize(18f);
-            canvas.drawText("每日挑战 " + dailyChallenge.date, 282, 46, hudTextPaint);
+            canvas.drawText("每日挑战 " + dailyChallenge.date, 282, 78, hudTextPaint);
         }
     }
 
