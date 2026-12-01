@@ -93,7 +93,9 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     protected double enemySpawnCycle = GameConfig.ENEMY_SPAWN_CYCLE;
     private int enemySpawnCounter = 0;
     protected double shootCycle = GameConfig.SHOOT_CYCLE;
-    private int shootCounter = 0;
+    private int heroShootCounter = 0;
+    private int enemyShootCounter = 0;
+    private int heroInvincibleUntilTick = 0;
 
     private int score = 0;
     private long startTimeMs = 0L;
@@ -338,10 +340,14 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     }
 
     private void shootAction() {
-        shootCounter++;
-        if (shootCounter >= getShootCycle()) {
-            shootCounter = 0;
+        heroShootCounter++;
+        if (heroShootCounter >= GameConfig.HERO_SHOOT_CYCLE) {
+            heroShootCounter = 0;
             heroBullets.addAll(heroAircraft.shoot());
+        }
+        enemyShootCounter++;
+        if (enemyShootCounter >= getShootCycle()) {
+            enemyShootCounter = 0;
             for (AbstractAircraft enemyAircraft : enemyAircrafts) {
                 if (!enemyAircraft.notValid()) {
                     enemyBullets.addAll(enemyAircraft.shoot());
@@ -377,7 +383,9 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
                 continue;
             }
             if (heroAircraft.crash(bullet) || bullet.crash(heroAircraft)) {
-                heroAircraft.decreaseHp(bullet.getDamage());
+                if (tickCount >= heroInvincibleUntilTick) {
+                    heroAircraft.decreaseHp(bullet.getDamage());
+                }
                 if (audioCallback != null) {
                     audioCallback.onBulletHit();
                 }
@@ -416,9 +424,18 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
                 continue;
             }
             if (enemyAircraft.crash(heroAircraft) || heroAircraft.crash(enemyAircraft)) {
-                enemyAircraft.vanish();
-                heroAircraft.decreaseHp(Integer.MAX_VALUE);
-                handleEnemyDestroyed(enemyAircraft);
+                boolean isBoss = enemyAircraft instanceof BossEnemy;
+                if (!isBoss) {
+                    enemyAircraft.vanish();
+                    handleEnemyDestroyed(enemyAircraft);
+                }
+                if (tickCount >= heroInvincibleUntilTick) {
+                    heroAircraft.decreaseHp(isBoss ? GameConfig.BOSS_CRASH_DAMAGE : GameConfig.HERO_CRASH_DAMAGE);
+                    heroInvincibleUntilTick = tickCount + GameConfig.HERO_INVINCIBLE_TICKS;
+                    if (audioCallback != null) {
+                        audioCallback.onBulletHit();
+                    }
+                }
             }
         }
 
@@ -540,11 +557,14 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
             }
 
             if (ImageManager.HERO_IMAGE != null) {
-                canvas.drawBitmap(
-                        ImageManager.HERO_IMAGE,
-                        heroAircraft.getLocationX() - ImageManager.HERO_IMAGE.getWidth() / 2f,
-                        heroAircraft.getLocationY() - ImageManager.HERO_IMAGE.getHeight() / 2f,
-                        paint);
+                boolean blinking = tickCount < heroInvincibleUntilTick && (tickCount / 2) % 2 == 0;
+                if (!blinking) {
+                    canvas.drawBitmap(
+                            ImageManager.HERO_IMAGE,
+                            heroAircraft.getLocationX() - ImageManager.HERO_IMAGE.getWidth() / 2f,
+                            heroAircraft.getLocationY() - ImageManager.HERO_IMAGE.getHeight() / 2f,
+                            paint);
+                }
             }
 
             drawHud(canvas);

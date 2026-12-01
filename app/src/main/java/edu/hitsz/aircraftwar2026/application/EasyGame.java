@@ -3,12 +3,12 @@ package edu.hitsz.aircraftwar2026.application;
 import android.content.Context;
 import android.os.Handler;
 
-import edu.hitsz.aircraftwar2026.config.GameConfig;
-
 public class EasyGame extends BaseGame {
 
     public EasyGame(Context context, Handler mainHandler) {
         super(context, Difficulty.EASY, mainHandler);
+        this.enemySpawnCycle = 26.0;
+        this.shootCycle = 32.0;
     }
 
     @Override
@@ -18,7 +18,7 @@ public class EasyGame extends BaseGame {
 
     @Override
     protected int getEnemyMaxNumber() {
-        return 3;
+        return 4;
     }
 
     @Override
@@ -38,6 +38,11 @@ public class EasyGame extends BaseGame {
 
     @Override
     protected double getEnemySpawnCycle() {
-        return Math.max(GameConfig.MIN_ENEMY_SPAWN_CYCLE, GameConfig.ENEMY_SPAWN_CYCLE * 1.5);
+        return enemySpawnCycle;
+    }
+
+    @Override
+    protected double getShootCycle() {
+        return shootCycle;
     }
 }

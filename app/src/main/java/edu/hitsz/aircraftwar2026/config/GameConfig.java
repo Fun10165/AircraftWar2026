@@ -23,7 +23,7 @@ public class GameConfig {
     public static final double ENEMY_SPAWN_CYCLE = 20;
 
     /** Mob enemy vertical speed (pixels per tick, positive = downward). */
-    public static final int MOB_ENEMY_SPEED_Y = 10;
+    public static final int MOB_ENEMY_SPEED_Y = 6;
 
     /** Mob enemy initial/max HP. */
     public static final int MOB_ENEMY_HP = 30;
@@ -32,8 +32,11 @@ public class GameConfig {
     /** Hero aircraft initial HP. */
     public static final int HERO_HP = 300;
 
-    /** Hero aircraft shoot cycle (in game ticks). */
-    public static final double SHOOT_CYCLE = 20;
+    /** Hero aircraft shoot cycle (in game ticks, ~3.1 shots/sec). */
+    public static final int HERO_SHOOT_CYCLE = 8;
+
+    /** Default enemy shoot cycle (in game ticks). */
+    public static final double SHOOT_CYCLE = 24;
 
     /** Number of bullets per hero shoot action. */
     public static final int HERO_SHOOT_NUM = 1;
@@ -45,7 +48,19 @@ public class GameConfig {
     public static final int HERO_BULLET_DIRECTION = -1;
 
     /** Blood supply HP recovery amount. */
-    public static final int BLOOD_SUPPLY_RECOVER_HP = 20;
+    public static final int BLOOD_SUPPLY_RECOVER_HP = 50;
+
+    /** Forgiving inner hitbox ratio for aircraft sprites (standard arcade shmup feel). */
+    public static final double AIRCRAFT_HITBOX_SCALE = 0.72;
+
+    /** Damage taken when hero collides with a non-boss enemy aircraft. */
+    public static final int HERO_CRASH_DAMAGE = 80;
+
+    /** Damage taken when hero collides with a boss enemy aircraft. */
+    public static final int BOSS_CRASH_DAMAGE = 120;
+
+    /** Post-collision invulnerability duration in game ticks (25 ticks = 1.0s). */
+    public static final int HERO_INVINCIBLE_TICKS = 25;
 
     /** Hero spread-shot bullet vertical spawn offset from the aircraft center. */
     public static final int HERO_SPREAD_BULLET_Y_OFFSET = 2;
@@ -54,15 +69,15 @@ public class GameConfig {
     public static final int HERO_STRAIGHT_BULLET_X_OFFSET = 10;
 
     /** Hero spread-shot horizontal bullet speeds. */
-    public static final int[] HERO_SPREAD_BULLET_SPEED_X = {-2, 0, 2};
+    public static final int[] HERO_SPREAD_BULLET_SPEED_X = {-3, 0, 3};
 
     /** Hero spread-shot horizontal bullet spawn offsets. */
     public static final int[] HERO_SPREAD_BULLET_OFFSET_X = {-15, 0, 15};
 
     /** Hero ring-shot bullet velocity vectors. */
     public static final int[][] HERO_RING_BULLET_VECTORS = {
-            {0, -8}, {6, -6}, {8, 0}, {6, 6},
-            {0, 8}, {-6, 6}, {-8, 0}, {-6, -6}
+            {0, -14}, {10, -10}, {12, 0}, {10, 10},
+            {0, 12}, {-10, 10}, {-12, 0}, {-10, -10}
     };
 
     /** Hero ring-shot bullet spawn offsets. */
@@ -73,7 +88,7 @@ public class GameConfig {
 
     // ============== Supply ==============
     /** Supply vertical speed (pixels per tick, positive = downward). */
-    public static final int SUPPLY_SPEED_Y = 5;
+    public static final int SUPPLY_SPEED_Y = 4;
 
     /** Horizontal spacing between dropped supplies. */
     public static final int SUPPLY_X_SPACING = 30;
@@ -138,7 +153,7 @@ public class GameConfig {
     public static final double ENEMY_SPEED_LEVEL_SCALE = 0.10;
 
     /** Boss HP increase per spawn in hard mode. */
-    public static final int HARD_BOSS_HP_INCREASE_PER_SPAWN = 80;
+    public static final int HARD_BOSS_HP_INCREASE_PER_SPAWN = 100;
 
     /** Bomb damage applied to Ace enemies. */
     public static final int BOMB_DAMAGE_TO_ACE = 20;
@@ -168,7 +183,7 @@ public class GameConfig {
 
     // ============== Bullet Kinematics ==============
     /** Hero bullet vertical speed increment when shooting. */
-    public static final int HERO_BULLET_SPEED_Y_INCREMENT = 5;
+    public static final int HERO_BULLET_SPEED_Y_INCREMENT = 14;
 
     // ============== Enemy Bullet Geometry ==============
     /** Elite single-row bullet vertical spawn offset from aircraft center. */
@@ -204,7 +219,7 @@ public class GameConfig {
 
     // ============== Elite Enemy ==============
     /** Elite enemy vertical speed (pixels per tick). */
-    public static final int ELITE_ENEMY_SPEED_Y = 5;
+    public static final int ELITE_ENEMY_SPEED_Y = 4;
 
     /** Elite enemy initial/max HP. */
     public static final int ELITE_ENEMY_HP = 60;
@@ -213,14 +228,14 @@ public class GameConfig {
     public static final int ELITE_BULLET_DAMAGE = 10;
 
     /** Elite enemy bullet vertical speed. */
-    public static final int ELITE_BULLET_SPEED_Y = 7;
+    public static final int ELITE_BULLET_SPEED_Y = 6;
 
     // ============== Sharp Enemy (Elite Plus) ==============
     /** Sharp enemy vertical speed (pixels per tick). */
-    public static final int SHARP_ENEMY_SPEED_Y = 7;
+    public static final int SHARP_ENEMY_SPEED_Y = 5;
 
     /** Sharp enemy horizontal speed for visible lateral motion. */
-    public static final int SHARP_ENEMY_SPEED_X = 3;
+    public static final int SHARP_ENEMY_SPEED_X = 2;
 
     /** Sharp enemy initial/max HP. */
     public static final int SHARP_ENEMY_HP = 80;
@@ -229,30 +244,30 @@ public class GameConfig {
     public static final int SHARP_BULLET_DAMAGE = 15;
 
     /** Sharp enemy bullet vertical speed. */
-    public static final int SHARP_BULLET_SPEED_Y = 9;
+    public static final int SHARP_BULLET_SPEED_Y = 7;
 
     // ============== Ace Enemy ==============
     /** Ace enemy vertical speed (pixels per tick). */
-    public static final int ACE_ENEMY_SPEED_Y = 15;
+    public static final int ACE_ENEMY_SPEED_Y = 8;
 
     /** Ace enemy horizontal speed for visible lateral motion. */
-    public static final int ACE_ENEMY_SPEED_X = 4;
+    public static final int ACE_ENEMY_SPEED_X = 3;
 
     /** Ace enemy initial/max HP. */
-    public static final int ACE_ENEMY_HP = 40;
+    public static final int ACE_ENEMY_HP = 45;
 
     /** Ace enemy bullet damage per hit. */
-    public static final int ACE_BULLET_DAMAGE = 10;
+    public static final int ACE_BULLET_DAMAGE = 12;
 
     /** Ace enemy bullet horizontal speed increment for fan spread. */
     public static final int ACE_BULLET_SPEED_X = 2;
 
     /** Ace enemy bullet vertical speed. */
-    public static final int ACE_BULLET_SPEED_Y = 10;
+    public static final int ACE_BULLET_SPEED_Y = 8;
 
     // ============== Boss Enemy ==============
     /** Score threshold between boss spawns. */
-    public static final int BOSS_SPAWN_SCORE_THRESHOLD = 300;
+    public static final int BOSS_SPAWN_SCORE_THRESHOLD = 400;
 
     /** Manual debug spawn y location near the top. */
     public static final int DEBUG_SPAWN_LOCATION_Y = 120;
@@ -264,22 +279,22 @@ public class GameConfig {
     public static final int BOSS_ENEMY_LOCATION_Y = 120;
 
     /** Boss enemy horizontal speed for lateral-only movement. */
-    public static final int BOSS_ENEMY_SPEED_X = 4;
+    public static final int BOSS_ENEMY_SPEED_X = 3;
 
     /** Boss enemy vertical speed (pixels per tick). */
     public static final int BOSS_ENEMY_SPEED_Y = 3;
 
     /** Boss enemy initial/max HP. */
-    public static final int BOSS_ENEMY_HP = 200;
+    public static final int BOSS_ENEMY_HP = 300;
 
     /** Boss enemy bullet damage per hit. */
-    public static final int BOSS_BULLET_DAMAGE = 20;
+    public static final int BOSS_BULLET_DAMAGE = 15;
 
     /** Boss enemy bullet vertical speed. */
-    public static final int BOSS_BULLET_SPEED_Y = 8;
+    public static final int BOSS_BULLET_SPEED_Y = 6;
 
     /** Number of bullets in one boss ring-shot volley. */
-    public static final int BOSS_RING_BULLET_COUNT = 20;
+    public static final int BOSS_RING_BULLET_COUNT = 12;
 
     /** Boss ring-shot bullet spawn radius from the boss center. */
     public static final int BOSS_RING_BULLET_OFFSET_RADIUS = 16;

@@ -182,17 +182,16 @@ public abstract class AbstractFlyingObject {
     }
 
     public boolean crash(AbstractFlyingObject flyingObject) {
+        double selfScale = this instanceof AbstractAircraft ? GameConfig.AIRCRAFT_HITBOX_SCALE : 1.0;
+        double otherScale = flyingObject instanceof AbstractAircraft ? GameConfig.AIRCRAFT_HITBOX_SCALE : 1.0;
         int factor = this instanceof AbstractAircraft ? 2 : 1;
         int fFactor = flyingObject instanceof AbstractAircraft ? 2 : 1;
 
         int x = flyingObject.getLocationX();
         int y = flyingObject.getLocationY();
-        int fWidth = flyingObject.getWidth();
-        int fHeight = flyingObject.getHeight();
+        double halfW = (flyingObject.getWidth() * otherScale + this.getWidth() * selfScale) / 2.0;
+        double halfH = ((flyingObject.getHeight() * otherScale) / fFactor + (this.getHeight() * selfScale) / factor) / 2.0;
 
-        return x + (fWidth + this.getWidth()) / 2 > locationX
-                && x - (fWidth + this.getWidth()) / 2 < locationX
-                && y + (fHeight / fFactor + this.getHeight() / factor) / 2 > locationY
-                && y - (fHeight / fFactor + this.getHeight() / factor) / 2 < locationY;
+        return Math.abs(x - locationX) < halfW && Math.abs(y - locationY) < halfH;
     }
 }
