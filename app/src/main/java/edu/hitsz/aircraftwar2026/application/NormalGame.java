@@ -12,6 +12,8 @@ public class NormalGame extends BaseGame {
 
     public NormalGame(Context context, Handler mainHandler) {
         super(context, Difficulty.NORMAL, mainHandler);
+        this.enemySpawnCycle = 20.0;
+        this.shootCycle = 24.0;
     }
 
     @Override
@@ -33,14 +35,14 @@ public class NormalGame extends BaseGame {
             return;
         }
         difficultyLevel++;
-        enemySpawnCycle = Math.max(GameConfig.MIN_ENEMY_SPAWN_CYCLE,
-                GameConfig.ENEMY_SPAWN_CYCLE - difficultyLevel * 1.5);
+        enemySpawnCycle = Math.max(11.0, 20.0 - difficultyLevel * 1.5);
+        shootCycle = Math.max(16.0, 24.0 - difficultyLevel * 1.5);
     }
 
     @Override
     protected int getEnemySpeedY(Class<? extends AbstractAircraft> enemyClass) {
         int baseSpeed = super.getEnemySpeedY(enemyClass);
-        double factor = 1.0 + difficultyLevel * GameConfig.ENEMY_SPEED_LEVEL_SCALE;
+        double factor = 1.0 + difficultyLevel * 0.08;
         return (int) Math.round(baseSpeed * factor);
     }
 

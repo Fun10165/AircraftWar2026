@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
 import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.TextView;
@@ -32,8 +33,9 @@ import edu.hitsz.aircraftwar2026.network.ServerConfig;
 import java.time.LocalDateTime;
 
 /**
- * Hosts BaseGame SurfaceView for Single-Player, Daily Challenge, and Online 2-Player PvP Battle.
- * Uses Main Looper Handler to process game-over events off the SurfaceView render thread.
+ * Hosts BaseGame SurfaceView for single-player, daily challenge, and online 2-player PvP battle.
+ * Handles the pause menu with live kill statistics, Main Looper game-over handling,
+ * SQLite leaderboard persistence, cloud sync, and socket battle events.
  */
 public class GameActivity extends AppCompatActivity implements BattleSocketClient.BattleEventListener {
 
@@ -50,8 +52,13 @@ public class GameActivity extends AppCompatActivity implements BattleSocketClien
     private boolean musicEnabled;
     private boolean onlineMode;
     private DailyChallengeConfig dailyChallenge;
+    private boolean userPaused = false;
+    private boolean isGameOver = false;
 
     private FrameLayout gameContainer;
+    private Button btnPause;
+    private View pauseOverlay;
+    private TextView tvPauseStats;
     private View waitOverlay;
     private TextView tvWaitStatus;
 
@@ -67,12 +74,18 @@ public class GameActivity extends AppCompatActivity implements BattleSocketClien
         @Override
         public void handleMessage(@NonNull Message msg) {
             if (msg.what == BaseGame.MSG_GAME_OVER) {
-                int score = msg.getData().getInt(BaseGame.KEY_SCORE, 0);
-                int survivalSeconds = msg.getData().getInt(BaseGame.KEY_SURVIVAL_SECONDS, 0);
+                Bundle b = msg.getData();
+                int score = b.getInt(BaseGame.KEY_SCORE, 0);
+                int survivalSeconds = b.getInt(BaseGame.KEY_SURVIVAL_SECONDS, 0);
                 if (onlineMode) {
                     onOnlineLocalDead(score);
                 } else {
-                    onSinglePlayerGameOver(score, survivalSeconds);
+                    onSinglePlayerGameOver(score, survivalSeconds,
+                            b.getInt(BaseGame.KEY_MOB_KILLED, 0),
+                            b.getInt(BaseGame.KEY_ELITE_KILLED, 0),
+                            b.getInt(BaseGame.KEY_SHARP_KILLED, 0),
+                            b.getInt(BaseGame.KEY_ACE_KILLED, 0),
+                            b.getInt(BaseGame.KEY_BOSS_KILLED, 0));
                 }
             }
         }
@@ -89,8 +102,16 @@ public class GameActivity extends AppCompatActivity implements BattleSocketClien
         dailyChallenge = (DailyChallengeConfig) getIntent().getSerializableExtra(EXTRA_DAILY_CHALLENGE);
 
         gameContainer = findViewById(R.id.game_container);
+        btnPause = findViewById(R.id.btn_pause);
+        pauseOverlay = findViewById(R.id.pause_overlay);
+        tvPauseStats = findViewById(R.id.tv_pause_stats);
         waitOverlay = findViewById(R.id.online_wait_overlay);
         tvWaitStatus = findViewById(R.id.tv_online_wait_status);
+
+        btnPause.setOnClickListener(v -> pauseByUser());
+        findViewById(R.id.btn_resume_game).setOnClickListener(v -> resumeByUser());
+        findViewById(R.id.btn_restart_game).setOnClickListener(v -> restartGame());
+        findViewById(R.id.btn_exit_game).setOnClickListener(v -> finish());
         findViewById(R.id.btn_cancel_online).setOnClickListener(v -> finish());
 
         audioController = new AudioController(this, musicEnabled);
@@ -99,6 +120,7 @@ public class GameActivity extends AppCompatActivity implements BattleSocketClien
         apiClient = new ApiClient(serverConfig);
 
         if (onlineMode) {
+            btnPause.setVisibility(View.GONE);
             startOnlineFlow();
         } else {
             mountGameView(null);
@@ -123,6 +145,14 @@ public class GameActivity extends AppCompatActivity implements BattleSocketClien
     }
 
     private void mountGameView(String rivalName) {
+        if (gameView != null) {
+            gameView.stopGame();
+        }
+        isGameOver = false;
+        userPaused = false;
+        pauseOverlay.setVisibility(View.GONE);
+        btnPause.setVisibility(onlineMode ? View.GONE : View.VISIBLE);
+
         gameView = createGameByDifficulty(difficulty);
         gameView.setAudioCallback(audioController);
         if (dailyChallenge != null) {
@@ -157,11 +187,49 @@ public class GameActivity extends AppCompatActivity implements BattleSocketClien
         }
     }
 
-    private void onSinglePlayerGameOver(int score, int survivalSeconds) {
+    private void pauseByUser() {
+        if (onlineMode || isGameOver || gameView == null) {
+            return;
+        }
+        userPaused = true;
+        gameView.pauseGame();
+        audioController.pause();
+
+        tvPauseStats.setText(
+                "难度：" + difficulty.getDisplayName()
+                + "\n当前得分：" + gameView.getScore()
+                + "   剩余生命：" + gameView.getHeroHp()
+                + "\n\n【击落机型统计】\n" + gameView.getKillSummaryText());
+        pauseOverlay.setVisibility(View.VISIBLE);
+    }
+
+    private void resumeByUser() {
+        if (isGameOver || gameView == null) {
+            return;
+        }
+        userPaused = false;
+        pauseOverlay.setVisibility(View.GONE);
+        gameView.resumeGame();
+        audioController.resume();
+    }
+
+    private void restartGame() {
+        audioController.onStopAllLoopMusic();
+        mountGameView(null);
+    }
+
+    private void onSinglePlayerGameOver(int score, int survivalSeconds,
+                                        int mob, int elite, int sharp, int ace, int boss) {
         if (isFinishing()) {
             return;
         }
+        isGameOver = true;
+        userPaused = false;
+        pauseOverlay.setVisibility(View.GONE);
+        btnPause.setVisibility(View.GONE);
+
         int totalGames = serverConfig.incrementTotalGames();
+        int total = mob + elite + sharp + ace + boss;
 
         EditText etName = new EditText(this);
         etName.setHint("请输入玩家姓名");
@@ -171,7 +239,11 @@ public class GameActivity extends AppCompatActivity implements BattleSocketClien
                 .setTitle("游戏结束")
                 .setMessage("难度：" + difficulty.getDisplayName()
                         + "\n本局得分：" + score
-                        + "\n存活时长：" + survivalSeconds + " 秒\n输入姓名保存到本地 SQLite 并同步云端排行榜：")
+                        + "\n存活时长：" + survivalSeconds + " 秒"
+                        + "\n\n【击落机型统计（共 " + total + " 架）】"
+                        + "\n普通:" + mob + "  精英:" + elite + "  尖兵:" + sharp
+                        + "\n王牌:" + ace + "  Boss:" + boss
+                        + "\n\n输入姓名保存到本地 SQLite 并同步云端排行榜：")
                 .setView(etName)
                 .setCancelable(false)
                 .setPositiveButton("保存并查看排行榜", (d, w) -> {
@@ -307,11 +379,13 @@ public class GameActivity extends AppCompatActivity implements BattleSocketClien
     @Override
     protected void onResume() {
         super.onResume();
-        if (gameView != null) {
-            gameView.resumeGame();
-        }
-        if (audioController != null) {
-            audioController.resume();
+        if (!userPaused && !isGameOver) {
+            if (gameView != null) {
+                gameView.resumeGame();
+            }
+            if (audioController != null) {
+                audioController.resume();
+            }
         }
     }
 

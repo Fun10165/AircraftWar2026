@@ -48,19 +48,19 @@ public class MySoundPool {
     }
 
     public void playBulletHit() {
-        play(bulletHitId, 0.55f);
+        play(bulletHitId, 0.85f);
     }
 
     public void playBombExplosion() {
-        play(bombExplosionId, 0.9f);
+        play(bombExplosionId, 1.0f);
     }
 
     public void playGetSupply() {
-        play(getSupplyId, 0.8f);
+        play(getSupplyId, 1.0f);
     }
 
     public void playGameOver() {
-        play(gameOverId, 0.9f);
+        play(gameOverId, 1.0f);
     }
 
     private void play(int soundId, float volume) {

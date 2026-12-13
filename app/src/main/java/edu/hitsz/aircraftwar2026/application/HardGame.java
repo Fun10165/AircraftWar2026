@@ -12,6 +12,8 @@ public class HardGame extends BaseGame {
 
     public HardGame(Context context, Handler mainHandler) {
         super(context, Difficulty.HARD, mainHandler);
+        this.enemySpawnCycle = 16.0;
+        this.shootCycle = 19.0;
     }
 
     @Override
@@ -26,12 +28,12 @@ public class HardGame extends BaseGame {
 
     @Override
     protected double getAceProbability() {
-        return GameConfig.ACE_ENEMY_PROBABILITY + difficultyLevel * 0.02;
+        return 0.12 + difficultyLevel * 0.02;
     }
 
     @Override
     protected double getSharpProbability() {
-        return GameConfig.SHARP_ENEMY_PROBABILITY + difficultyLevel * 0.02;
+        return 0.18 + difficultyLevel * 0.02;
     }
 
     @Override
@@ -43,10 +45,8 @@ public class HardGame extends BaseGame {
             return;
         }
         difficultyLevel++;
-        enemySpawnCycle = Math.max(GameConfig.MIN_ENEMY_SPAWN_CYCLE,
-                GameConfig.ENEMY_SPAWN_CYCLE - difficultyLevel * 2.0);
-        shootCycle = Math.max(GameConfig.MIN_SHOOT_CYCLE,
-                GameConfig.SHOOT_CYCLE - difficultyLevel * 1.5);
+        enemySpawnCycle = Math.max(9.0, 16.0 - difficultyLevel * 1.0);
+        shootCycle = Math.max(12.0, 19.0 - difficultyLevel * 1.0);
     }
 
     @Override
@@ -62,14 +62,14 @@ public class HardGame extends BaseGame {
     @Override
     protected int getEnemySpeedY(Class<? extends AbstractAircraft> enemyClass) {
         int baseSpeed = super.getEnemySpeedY(enemyClass);
-        double factor = 1.0 + difficultyLevel * GameConfig.ENEMY_SPEED_LEVEL_SCALE * 1.5;
+        double factor = 1.0 + difficultyLevel * GameConfig.ENEMY_SPEED_LEVEL_SCALE;
         return (int) Math.round(baseSpeed * factor);
     }
 
     @Override
     protected int getEnemyHp(Class<? extends AbstractAircraft> enemyClass) {
         int baseHp = super.getEnemyHp(enemyClass);
-        double factor = 1.0 + difficultyLevel * GameConfig.ENEMY_HP_LEVEL_SCALE * 1.5;
+        double factor = 1.0 + difficultyLevel * 0.20;
         return Math.max(1, (int) Math.round(baseHp * factor));
     }
 }

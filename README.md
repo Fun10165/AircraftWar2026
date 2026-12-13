@@ -34,9 +34,17 @@ cd ~/AndroidStudioProjects/AircraftWar2026
 ```
 APK 输出路径：`app/build/outputs/apk/debug/app-debug.apk`
 
-### 3. 推送到 Gitee（按实验二要求）
+### 3. 推送到 GitHub
 ```bash
 cd ~/AndroidStudioProjects/AircraftWar2026
-git remote add origin <你的Gitee仓库地址>
+git remote add origin https://github.com/Fun10165/AircraftWar2026.git
 git push -u origin main
 ```
+
+### 4. 期末检查演示（本机双模拟器）
+
+1. 启动服务端：`cd ~/AndroidStudioProjects/AircraftWar2026Server && ./gradlew run`（保持终端运行）。
+2. 启动两个模拟器，各安装 `app-debug.apk`（或直接 `./gradlew installDebug`）。
+3. 两端进入「双人实时联机对战」：房间号留空即快速匹配；匹配成功后实时看到对方得分、血量与虚影位置，双方阵亡后服务端裁决胜负。
+4. 云端排行榜：主界面「本地 / 云端排行榜」切换到云端；账号页注册或登录后可验证云存档同步。
+5. 每日挑战：主界面点「刷新公告」拉取服务端下发的当日挑战参数。

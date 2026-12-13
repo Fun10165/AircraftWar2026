@@ -1,6 +1,7 @@
 package edu.hitsz.aircraftwar2026.activity;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Switch;
 import android.widget.TextView;
