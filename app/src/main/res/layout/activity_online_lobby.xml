@@ -38,8 +38,9 @@
                 android:textColor="@color/white" />
         </LinearLayout>
 
-        <!-- 服务端与对局参数卡片：模拟器用 10.0.2.2 访问宿主机，真机填局域网 IP；
-             房间号留空表示由服务端快速匹配，昵称会作为 JOIN 请求的玩家名。 -->
+        <!-- 服务端与对局参数卡片：默认指向已部署的 trserver（81.71.1.121:11454），
+             模拟器与真机都可直连，也可改成局域网地址；房间号留空表示由服务端快速匹配，
+             昵称会作为 JOIN 请求的玩家名。 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -51,7 +52,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="TCP Socket 服务端配置（模拟器填 10.0.2.2，真机填局域网 IP）"
+                android:text="TCP Socket 服务端配置（默认 81.71.1.121:11454，可改为局域网地址）"
                 android:textColor="@color/space_cyan"
                 android:textSize="13sp" />
 
@@ -60,7 +61,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:hint="服务端 IP (默认 10.0.2.2)"
+                android:hint="服务端 IP (默认 81.71.1.121)"
                 android:inputType="text"
                 android:textColor="@color/white"
                 android:textColorHint="@color/text_muted" />
@@ -70,7 +71,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:hint="Socket 端口 (默认 8888)"
+                android:hint="Socket 端口 (默认 11454)"
                 android:inputType="number"
                 android:textColor="@color/white"
                 android:textColorHint="@color/text_muted" />

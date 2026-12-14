@@ -34,12 +34,12 @@ public class ServerConfig {
     /** 单机累计完成局数。 */
     private static final String KEY_TOTAL_GAMES = "total_games";
 
-    /** 默认主机：Android 模拟器访问宿主机回环地址的别名；真机需改成服务端所在局域网 IP。 */
-    public static final String DEFAULT_HOST = "10.0.2.2";
-    /** 默认 HTTP API 端口，与服务端 ApiHttpServer 的默认监听端口一致。 */
-    public static final int DEFAULT_HTTP_PORT = 8080;
-    /** 默认对战 TCP 端口，与服务端 BattleSocketServer 的默认监听端口一致。 */
-    public static final int DEFAULT_SOCKET_PORT = 8888;
+    /** 默认主机：已部署的 trserver 公网 IP；模拟器与真机都可直连，应用内仍可改成局域网地址。 */
+    public static final String DEFAULT_HOST = "81.71.1.121";
+    /** 默认 HTTP API 端口：trserver 上 ApiHttpServer 的监听端口。 */
+    public static final int DEFAULT_HTTP_PORT = 11451;
+    /** 默认对战 TCP 端口：trserver 上 BattleSocketServer 的监听端口。 */
+    public static final int DEFAULT_SOCKET_PORT = 11454;
 
     /** 应用级 SharedPreferences 句柄；键不同的读写互不影响。 */
     private final SharedPreferences prefs;

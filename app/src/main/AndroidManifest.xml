@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
-    <!-- 实验五：课程服务端是 10.0.2.2:8080 之类的明文 HTTP 服务，targetSdk 36 默认禁止明文流量。
+    <!-- 实验五：服务端（已部署在 trserver:11451）是明文 HTTP，targetSdk 36 默认禁止明文流量。
          usesCleartextTraffic 显式放开，否则 /api 请求与云排行榜会被系统拦截。 -->
     <application
         android:allowBackup="true"

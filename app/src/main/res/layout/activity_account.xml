@@ -60,7 +60,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:hint="服务端 IP (默认 10.0.2.2)"
+                android:hint="服务端 IP (默认 81.71.1.121)"
                 android:textColor="@color/white"
                 android:textColorHint="@color/text_muted" />
 
@@ -69,7 +69,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:hint="HTTP 端口 (默认 8080)"
+                android:hint="HTTP 端口 (默认 11451)"
                 android:inputType="number"
                 android:textColor="@color/white"
                 android:textColorHint="@color/text_muted" />
