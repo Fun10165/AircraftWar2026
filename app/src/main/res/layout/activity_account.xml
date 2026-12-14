@@ -12,6 +12,8 @@
         android:orientation="vertical"
         android:padding="20dp">
 
+        <!-- 实验五：账号页由三张卡片组成，顺序为服务端地址、登录注册、云存档；
+             业务逻辑与网络请求全部在 AccountActivity 中，布局只提供控件。 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -36,6 +38,7 @@
                 android:textColor="@color/white" />
         </LinearLayout>
 
+        <!-- 服务端地址卡片：保存后所有 /api 请求改用它；登录与注册前也会先自动保存一次。 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -81,6 +84,8 @@
                 android:textColor="@color/white" />
         </LinearLayout>
 
+        <!-- 登录状态与凭据卡片：成功后 token 写入 ServerConfig，云存档请求自动带 Bearer 头；
+             退出登录只清本机凭据。 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -154,6 +159,8 @@
                 android:textColor="@color/white" />
         </LinearLayout>
 
+        <!-- 云存档卡片：展示服务端返回的存档摘要；上传以本地数据覆盖云端，
+             恢复会把云端最高分并入本地 SQLite。 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

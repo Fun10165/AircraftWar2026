@@ -23,6 +23,7 @@
             android:textSize="30sp"
             android:textStyle="bold" />
 
+        <!-- 实验五：登录状态徽标，onResume 时按 ServerConfig 改写为游客模式或已登录账号 + 当前服务端地址。 -->
         <TextView
             android:id="@+id/tv_user_badge"
             android:layout_width="wrap_content"
@@ -33,6 +34,8 @@
             android:textSize="13sp" />
 
         <!-- Daily Announcement & Daily Challenge Card (Feature 4) -->
+        <!-- 实验五：标题与正文由 MainActivity 拉取 /api/daily 后动态改写；
+             离线时显示内置预设，两个按钮分别进入挑战与刷新公告。 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -159,6 +162,8 @@
         </LinearLayout>
 
         <!-- Online Battle + Leaderboard + Account Card (Lab 4 + Lab 5) -->
+        <!-- 实验五：三个网络入口。联机对战跳大厅页收集参数；排行榜页内部再切本地/云端；
+             账号页负责登录注册与云存档。 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

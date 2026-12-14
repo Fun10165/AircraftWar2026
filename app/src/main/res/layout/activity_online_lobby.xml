@@ -12,6 +12,8 @@
         android:orientation="vertical"
         android:padding="20dp">
 
+        <!-- 实验五：联机大厅只收集参数，不在本页发起连接；连接、匹配与对战状态由
+             GameActivity 的 online_wait_overlay 展示。 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -36,6 +38,8 @@
                 android:textColor="@color/white" />
         </LinearLayout>
 
+        <!-- 服务端与对局参数卡片：模拟器用 10.0.2.2 访问宿主机，真机填局域网 IP；
+             房间号留空表示由服务端快速匹配，昵称会作为 JOIN 请求的玩家名。 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -99,6 +103,7 @@
                 android:textColor="@color/white"
                 android:textSize="14sp" />
 
+            <!-- 对战难度作为 JOIN 请求的初始值；服务端 START 消息里的难度会覆盖它。 -->
             <RadioGroup
                 android:id="@+id/rg_online_diff"
                 android:layout_width="match_parent"
@@ -143,6 +148,7 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- 静态规则说明，与 GameActivity 的联机流程对应：凑齐两人开局、实时同步状态、服务端裁决胜负。 -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

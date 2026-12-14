@@ -32,6 +32,8 @@
             android:textColor="@color/white" />
     </LinearLayout>
 
+    <!-- 实验五：数据源切换。两个按钮互斥高亮，切换后由 RankActivity.refreshCurrentView 重载列表；
+         云端模式下列表只读，新增按钮改为上传成绩。 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -96,6 +98,7 @@
             android:textColor="@color/white" />
     </LinearLayout>
 
+    <!-- 状态行由代码改写：本地模式显示 SQLite 记录数与难度，云端模式显示拉取进度或不可达原因。 -->
     <TextView
         android:id="@+id/tv_rank_status"
         android:layout_width="match_parent"

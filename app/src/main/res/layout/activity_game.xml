@@ -103,6 +103,8 @@
     </LinearLayout>
 
     <!-- Online 2-player wait overlay (TCP Socket lobby) -->
+    <!-- 实验五：联机等待层。连接、匹配成功前、本方阵亡等待对手与连接错误都复用这一层；
+         可见性由 GameActivity 控制，默认 gone，“返回大厅”直接结束本页。 -->
     <LinearLayout
         android:id="@+id/online_wait_overlay"
         android:layout_width="match_parent"

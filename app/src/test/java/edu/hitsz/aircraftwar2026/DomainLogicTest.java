@@ -32,6 +32,10 @@ public class DomainLogicTest {
         HeroAircraft.getInstance().reset();
     }
 
+    /**
+     * 防住单例与弹道策略退化：任何时刻只有一个 HeroAircraft，reset 后回到满血，
+     * 直射、散射、环形三种策略分别产生 1、3、8 发子弹。
+     */
     @Test
     public void heroSingletonAndShootStrategiesWork() {
         HeroAircraft h1 = HeroAircraft.getInstance();
@@ -54,6 +58,10 @@ public class DomainLogicTest {
         assertEquals(8, ring.size());
     }
 
+    /**
+     * 防住五类敌机工厂与炸弹观察者机制回归：机型弹幕数固定为 0/1/2/3 与 Boss 环弹，
+     * 炸弹使普通与精英失效，并对王牌扣 20 点血，Boss 免疫炸弹。
+     */
     @Test
     public void fiveEnemyFactoriesAndBombObserverWork() {
         AbstractAircraft mob = new MobEnemyFactory().createEnemy(100, 100, 0, 10, 30);
@@ -82,6 +90,10 @@ public class DomainLogicTest {
         assertEquals(20, ace.getHp());
     }
 
+    /**
+     * 防住成绩记录清洗逻辑回归：空白姓名替换为默认玩家名，分数原样保留，
+     * 时间按 yyyy-MM-dd HH:mm:ss 固定格式输出。
+     */
     @Test
     public void scoreRecordSanitizesInput() {
         ScoreRecord rec = new ScoreRecord("  \t\n ", 500, LocalDateTime.of(2026, 11, 30, 19, 0, 0));

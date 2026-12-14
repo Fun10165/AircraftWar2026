@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- 实验五：云接口（OkHttp）与双人 TCP Socket 对战都需要联网；缺少 INTERNET 时系统会拒绝网络访问。
+         ACCESS_WIFI_STATE 为局域网联调预留，当前代码未直接调用 WifiManager。 -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
+    <!-- 实验五：课程服务端是 10.0.2.2:8080 之类的明文 HTTP 服务，targetSdk 36 默认禁止明文流量。
+         usesCleartextTraffic 显式放开，否则 /api 请求与云排行榜会被系统拦截。 -->
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -31,10 +35,12 @@
             android:name=".activity.RankActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+        <!-- 实验五：联机大厅，只收集服务端地址、昵称、房间号与难度，随后跳转 GameActivity。 -->
         <activity
             android:name=".activity.OnlineLobbyActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+        <!-- 实验五：账号页，负责登录注册、服务端配置与云存档同步。 -->
         <activity
             android:name=".activity.AccountActivity"
             android:exported="false"
